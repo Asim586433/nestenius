@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nestenius — Building for the web, simplified.</title>
+  <meta name="description" content="Thoughts on web performance, static architectures, and developer workflows.">
+  <link rel="canonical" href="https://nestenius.se/">
+  <meta property="og:title" content="Nestenius — Building for the web, simplified.">
+  <meta property="og:description" content="Thoughts on web performance, static architectures, and developer workflows.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://nestenius.se/">
+  <meta property="og:image" content="https://nestenius.se/og-default.png">
+  <meta property="og:site_name" content="Nestenius">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Nestenius — Building for the web, simplified.">
+  <meta name="twitter:description" content="Thoughts on web performance, static architectures, and developer workflows.">
+  <meta name="twitter:image" content="https://nestenius.se/og-default.png">
+  <link rel="alternate" type="application/rss+xml" title="Nestenius" href="/rss.xml">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none'%3E%3Crect width='32' height='32' rx='4' fill='%231a1a2e'/%3E%3Ctext x='16' y='23' text-anchor='middle' font-family='system-ui' font-weight='700' font-size='20' fill='%23e2e8f0'%3EN%3C/text%3E%3C/svg%3E">
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    :root{
+      --color-bg:#fafaf9;--color-surface:#ffffff;--color-text:#1c1917;
+      --color-text-muted:#78716c;--color-accent:#b45309;--color-border:#e7e5e4;
+      --color-code-bg:#f5f5f4;--font-body:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+      --font-mono:'SF Mono','Cascadia Code','Fira Code',monospace;
+      --max-width:68ch;--space-xs:.25rem;--space-sm:.5rem;--space-md:1rem;
+      --space-lg:1.5rem;--space-xl:2rem;--space-2xl:3rem;--space-3xl:4rem
+    }
+    html{font-size:1.125rem;scroll-behavior:smooth}
+    body{font-family:var(--font-body);background:var(--color-bg);color:var(--color-text);line-height:1.7;-webkit-font-smoothing:antialiased}
+    a{color:var(--color-accent);text-decoration:none}
+    a:hover{text-decoration:underline}
+    img{max-width:100%;height:auto;display:block}
+    .container{max-width:var(--max-width);margin-inline:auto;padding-inline:var(--space-lg)}
+    .site-header{border-bottom:1px solid var(--color-border);background:var(--color-surface);position:sticky;top:0;z-index:50}
+    .site-header .container{display:flex;justify-content:space-between;align-items:center;padding-block:var(--space-md)}
+    .site-logo{font-size:1.25rem;font-weight:700;color:var(--color-text);letter-spacing:-.02em}
+    .site-logo:hover{text-decoration:none;color:var(--color-accent)}
+    .site-nav{display:flex;gap:var(--space-lg)}
+    .site-nav a{color:var(--color-text-muted);font-size:.9rem;font-weight:500;cursor:pointer}
+    .site-nav a:hover,.site-nav a.active{color:var(--color-text);text-decoration:none}
+    .site-footer{border-top:1px solid var(--color-border);margin-top:var(--space-3xl);padding-block:var(--space-xl);color:var(--color-text-muted);font-size:.85rem}
+    .page-header{padding-block:var(--space-2xl) var(--space-lg)}
+    .page-header h1{font-size:2rem;font-weight:700;letter-spacing:-.03em;line-height:1.2}
+    .page-header p{color:var(--color-text-muted);margin-top:var(--space-sm);font-size:1.05rem}
+    .post-list{list-style:none;padding:0}
+    .post-list li{border-bottom:1px solid var(--color-border);padding-block:var(--space-xl)}
+    .post-list li:first-child{padding-top:0}
+    .post-list a{color:var(--color-text);cursor:pointer}
+    .post-list a:hover{text-decoration:none}
+    .post-list a:hover h2{color:var(--color-accent)}
+    .post-list h2{font-size:1.3rem;font-weight:600;letter-spacing:-.02em;line-height:1.3;transition:color .15s}
+    .post-meta{font-size:.8rem;color:var(--color-text-muted);margin-bottom:var(--space-xs)}
+    .post-description{color:var(--color-text-muted);font-size:.95rem;margin-top:var(--space-sm);line-height:1.6}
+    .post-tags{display:flex;gap:var(--space-sm);margin-top:var(--space-sm);flex-wrap:wrap}
+    .tag{font-size:.75rem;color:var(--color-text-muted);background:var(--color-code-bg);padding:.15em .5em;border-radius:3px}
+    .post-content{padding-block:var(--space-xl) var(--space-3xl)}
+    .post-content h2{font-size:1.5rem;font-weight:700;margin-top:var(--space-2xl);margin-bottom:var(--space-md);letter-spacing:-.02em}
+    .post-content h3{font-size:1.2rem;font-weight:600;margin-top:var(--space-xl);margin-bottom:var(--space-sm)}
+    .post-content p{margin-bottom:var(--space-md)}
+    .post-content ul,.post-content ol{margin-bottom:var(--space-md);padding-left:var(--space-xl)}
+    .post-content li{margin-bottom:var(--space-xs)}
+    .post-content strong{font-weight:600}
+    .post-content code{font-family:var(--font-mono);font-size:.88em;background:var(--color-code-bg);padding:.15em .35em;border-radius:3px}
+    .post-content pre{font-family:var(--font-mono);font-size:.85rem;background:var(--color-code-bg);padding:var(--space-lg);border-radius:6px;overflow-x:auto;margin-bottom:var(--space-lg);line-height:1.5}
+    .post-content pre code{background:none;padding:0}
+    .post-content blockquote{border-left:3px solid var(--color-border);padding-left:var(--space-lg);color:var(--color-text-muted);margin-bottom:var(--space-md);font-style:italic}
+    .post-content hr{border:none;border-top:1px solid var(--color-border);margin:var(--space-2xl) 0}
+    .post-content a{text-decoration:underline;text-underline-offset:2px}
+    .static-content{padding-block:var(--space-xl) var(--space-3xl)}
+    .static-content h2{font-size:1.4rem;font-weight:700;margin-top:var(--space-2xl);margin-bottom:var(--space-md)}
+    .static-content p{margin-bottom:var(--space-md)}
+    .static-content ul{margin-bottom:var(--space-md);padding-left:var(--space-xl)}
+    .static-content li{margin-bottom:var(--space-xs)}
+    .contact-form{margin-top:var(--space-xl)}
+    .form-group{margin-bottom:var(--space-md)}
+    .form-group label{display:block;font-size:.9rem;font-weight:500;margin-bottom:var(--space-xs)}
+    .form-group input,.form-group textarea{width:100%;font-family:var(--font-body);font-size:1rem;padding:var(--space-sm) var(--space-md);border:1px solid var(--color-border);border-radius:4px;background:var(--color-surface);color:var(--color-text)}
+    .form-group textarea{min-height:10rem;resize:vertical}
+    .form-group input:focus,.form-group textarea:focus{outline:2px solid var(--color-accent);outline-offset:-1px}
+    button[type="submit"]{font-family:var(--font-body);font-size:.9rem;font-weight:600;padding:var(--space-sm) var(--space-xl);background:var(--color-text);color:var(--color-bg);border:none;border-radius:4px;cursor:pointer}
+    button[type="submit"]:hover{background:var(--color-accent)}
+    .not-found{text-align:center;padding-block:var(--space-3xl)}
+    .not-found h1{font-size:3rem;font-weight:700;color:var(--color-border)}
+    .not-found p{color:var(--color-text-muted);margin-top:var(--space-md)}
+    .section-label{font-size:.9rem;color:var(--color-text-muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:var(--space-md)}
+    .view-all{margin-top:var(--space-lg)}
+    .page{display:none}
+    .page.active{display:block}
+    table{width:100%;border-collapse:collapse;margin-bottom:var(--space-lg);font-size:.9rem}
+    th,td{text-align:left;padding:var(--space-sm) var(--space-md);border-bottom:1px solid var(--color-border)}
+    th{font-weight:600;color:var(--color-text-muted);font-size:.8rem;text-transform:uppercase;letter-spacing:.03em}
+    @media(max-width:640px){
+      html{font-size:1rem}
+      .page-header h1{font-size:1.6rem}
+      .site-header .container{flex-direction:column;gap:var(--space-md);text-align:center}
+      table{font-size:.8rem}
+      th,td{padding:var(--space-xs) var(--space-sm)}
+    }
+  </style>
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="container">
+      <a class="site-logo" data-nav="/">Nestenius</a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a data-nav="/">Home</a>
+        <a data-nav="/blog">Blog</a>
+        <a data-nav="/about">About</a>
+        <a data-nav="/contact">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- ========== HOME ========== -->
+    <div id="page-home" class="page active">
+      <div class="container">
+        <section class="page-header">
+          <h1>Building for the web,<br>simplified.</h1>
+          <p>Writing about performance, static sites, SEO, and developer tooling.</p>
+        </section>
+        <section>
+          <h2 class="section-label">Recent Posts</h2>
+          <ul class="post-list">
+            <li><a data-nav="/blog/migrating-from-wordpress-to-astro">
+              <time datetime="2024-12-15" class="post-meta">Dec 15, 2024</time>
+              <h2>Migrating from WordPress to Astro: A Practical Guide</h2>
+              <p class="post-description">Step-by-step process of migrating a content blog from WordPress to Astro, including content extraction, template design, and deployment.</p>
+            </a></li>
+            <li><a data-nav="/blog/why-static-sites-win-for-content">
+              <time datetime="2024-12-08" class="post-meta">Dec 8, 2024</time>
+              <h2>Why Static Sites Win for Content-Driven Websites</h2>
+              <p class="post-description">An architectural argument for static site generation when your primary output is text content with minimal interactivity.</p>
+            </a></li>
+            <li><a data-nav="/blog/seo-fundamentals-for-developers">
+              <time datetime="2024-11-28" class="post-meta">Nov 28, 2024</time>
+              <h2>SEO Fundamentals for Developers: Beyond Keywords</h2>
+              <p class="post-description">A technical guide to SEO that covers crawlability, structured data, Core Web Vitals, and the HTML patterns that actually matter for search visibility.</p>
+            </a></li>
+            <li><a data-nav="/blog/web-performance-optimization-guide">
+              <time datetime="2024-11-18" class="post-meta">Nov 18, 2024</time>
+              <h2>Web Performance Optimization: The 80/20 Guide</h2>
+              <p class="post-description">The small number of changes that deliver most of the performance improvement, from reducing JavaScript to optimizing critical rendering path.</p>
+            </a></li>
+          </ul>
+          <p class="view-all"><a data-nav="/blog">View all posts →</a></p>
+        </section>
+      </div>
+    </div>
+
+    <!-- ========== BLOG LISTING ========== -->
+    <div id="page-blog" class="page">
+      <div class="container">
+        <header class="page-header">
+          <h1>Blog</h1>
+          <p>5 articles on web performance, static architectures, and developer workflows.</p>
+        </header>
+        <ul class="post-list">
+          <li><a data-nav="/blog/migrating-from-wordpress-to-astro">
+            <time datetime="2024-12-15" class="post-meta">Dec 15, 2024</time>
+            <h2>Migrating from WordPress to Astro: A Practical Guide</h2>
+            <p class="post-description">Step-by-step process of migrating a content blog from WordPress to Astro, including content extraction, template design, and deployment.</p>
+            <div class="post-tags"><span class="tag">astro</span><span class="tag">wordpress</span><span class="tag">migration</span><span class="tag">static-sites</span></div>
+          </a></li>
+          <li><a data-nav="/blog/why-static-sites-win-for-content">
+            <time datetime="2024-12-08" class="post-meta">Dec 8, 2024</time>
+            <h2>Why Static Sites Win for Content-Driven Websites</h2>
+            <p class="post-description">An architectural argument for static site generation when your primary output is text content with minimal interactivity.</p>
+            <div class="post-tags"><span class="tag">static-sites</span><span class="tag">architecture</span><span class="tag">performance</span></div>
+          </a></li>
+          <li><a data-nav="/blog/seo-fundamentals-for-developers">
+            <time datetime="2024-11-28" class="post-meta">Nov 28, 2024</time>
+            <h2>SEO Fundamentals for Developers: Beyond Keywords</h2>
+            <p class="post-description">A technical guide to SEO that covers crawlability, structured data, Core Web Vitals, and the HTML patterns that actually matter for search visibility.</p>
+            <div class="post-tags"><span class="tag">seo</span><span class="tag">performance</span><span class="tag">html</span><span class="tag">structured-data</span></div>
+          </a></li>
+          <li><a data-nav="/blog/web-performance-optimization-guide">
+            <time datetime="2024-11-18" class="post-meta">Nov 18, 2024</time>
+            <h2>Web Performance Optimization: The 80/20 Guide</h2>
+            <p class="post-description">The small number of changes that deliver most of the performance improvement, from reducing JavaScript to optimizing critical rendering path.</p>
+            <div class="post-tags"><span class="tag">performance</span><span class="tag">core-web-vitals</span><span class="tag">optimization</span></div>
+          </a></li>
+          <li><a data-nav="/blog/developer-workflow-simplicity">
+            <time datetime="2024-11-05" class="post-meta">Nov 5, 2024</time>
+            <h2>Developer Workflow Simplicity: Less Tooling, More Shipping</h2>
+            <p class="post-description">How reducing your development toolchain complexity leads to faster iteration, fewer bugs, and a more sustainable workflow.</p>
+            <div class="post-tags"><span class="tag">workflow</span><span class="tag">tooling</span><span class="tag">developer-experience</span></div>
+          </a></li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- ========== POST: Migrating from WordPress to Astro ========== -->
+    <div id="page-blog-migrating-from-wordpress-to-astro" class="page">
+      <article class="container">
+        <header class="page-header">
+          <time datetime="2024-12-15" class="post-meta">December 15, 2024</time>
+          <h1>Migrating from WordPress to Astro: A Practical Guide</h1>
+          <div class="post-tags"><span class="tag">astro</span><span class="tag">wordpress</span><span class="tag">migration</span><span class="tag">static-sites</span></div>
+        </header>
+        <div class="post-content">
+          <p>WordPress powers nearly half the web, and for good reason—it's flexible, well-understood, and has an enormous ecosystem. But for a simple content blog, it's often overkill. Here's how I approached migrating to Astro.</p>
+
+          <h2>Why leave WordPress?</h2>
+          <p>My WordPress site used Astra as the theme, Elementor for page building, and a handful of plugins for SEO, caching, security, and forms. The result:</p>
+          <ul>
+            <li><strong>HTML bloat</strong>: Elementor alone adds hundreds of wrapper divs per page</li>
+            <li><strong>Excessive JavaScript</strong>: jQuery, Elementor runtime, analytics, ad scripts</li>
+            <li><strong>Ongoing maintenance</strong>: Plugin updates, compatibility issues, security patches</li>
+            <li><strong>Slow page loads</strong>: Even with caching, time to first byte was measured in hundreds of milliseconds</li>
+          </ul>
+          <p>For a blog that updates a few times per month, this complexity was unjustified.</p>
+
+          <h2>The migration process</h2>
+
+          <h3>1. Content extraction</h3>
+          <p>WordPress stores content in a relational database, but exports it cleanly via XML. I used the built-in export tool at <code>/wp-admin/export.php</code> and parsed the XML with a short script to extract posts into individual Markdown files.</p>
+          <p>The frontmatter schema was straightforward:</p>
+          <pre><code>title: "Post Title"
+description: "A short description"
+date: 2024-12-15
+tags: ["tag1", "tag2"]</code></pre>
+
+          <h3>2. Template design</h3>
+          <p>Rather than replicating the exact WordPress design, I designed a minimal layout from scratch. Typography-first, no frameworks, responsive by default. The entire CSS came in under 4KB.</p>
+
+          <h3>3. SEO migration</h3>
+          <p>Key considerations:</p>
+          <ul>
+            <li>Preserving URL structures where possible (using slug-based routing)</li>
+            <li>Maintaining meta descriptions and Open Graph tags</li>
+            <li>Adding structured data (JSON-LD) that was missing from the WordPress setup</li>
+            <li>Generating a sitemap and RSS feed</li>
+          </ul>
+
+          <h3>4. Deployment</h3>
+          <p>The built output is pure static HTML. I deployed to Cloudflare Pages with zero configuration—push to GitHub, and it's live globally in under 30 seconds.</p>
+
+          <h2>Results</h2>
+          <p>The comparison is stark:</p>
+          <table>
+            <thead><tr><th>Metric</th><th>WordPress</th><th>Astro</th></tr></thead>
+            <tbody>
+              <tr><td>HTML size (homepage)</td><td>~180KB</td><td>~6KB</td></tr>
+              <tr><td>JavaScript</td><td>~350KB</td><td>0KB</td></tr>
+              <tr><td>Lighthouse Performance</td><td>62</td><td>100</td></tr>
+              <tr><td>Build time</td><td>N/A (dynamic)</td><td>0.8s</td></tr>
+              <tr><td>Maintenance burden</td><td>High</td><td>Near zero</td></tr>
+            </tbody>
+          </table>
+
+          <h2>What I didn't migrate</h2>
+          <ul>
+            <li><strong>Comments</strong>: Moved to a third-party service or disabled entirely</li>
+            <li><strong>Search</strong>: Replaced with a lightweight client-side index</li>
+            <li><strong>Contact forms</strong>: Using Formspree (serverless)</li>
+            <li><strong>User authentication</strong>: Not needed for a blog</li>
+          </ul>
+
+          <h2>Is it right for you?</h2>
+          <p>If your site is primarily content-driven with minimal interactivity, static generation is worth serious consideration. The trade-off is losing dynamic features—real-time comments, user dashboards, personalized content—but for most blogs, those aren't essential.</p>
+          <p>The key question isn't "what can WordPress do?" but "what does my site actually need?"</p>
+        </div>
+      </article>
+    </div>
+
+    <!-- ========== POST: Why Static Sites Win ========== -->
+    <div id="page-blog-why-static-sites-win-for-content" class="page">
+      <article class="container">
+        <header class="page-header">
+          <time datetime="2024-12-08" class="post-meta">December 8, 2024</time>
+          <h1>Why Static Sites Win for Content-Driven Websites</h1>
+          <div class="post-tags"><span class="tag">static-sites</span><span class="tag">architecture</span><span class="tag">performance</span></div>
+        </header>
+        <div class="post-content">
+          <p>There's a persistent assumption that modern websites need runtime JavaScript, server-side rendering, and database-backed content management. For content sites, this is usually wrong.</p>
+
+          <h2>What "static" actually means</h2>
+          <p>A static site isn't a flat HTML file from 1998. Modern static generators compile templates, process Markdown, optimize images, generate sitemaps, and produce a complete set of pre-rendered HTML files. The "static" refers to the output—no server computes anything at request time.</p>
+          <p>This distinction matters because it unlocks properties that are fundamentally impossible with dynamic architectures:</p>
+          <ul>
+            <li><strong>Zero time to first byte</strong>: The HTML file exists on disk. No database query, no template rendering, no PHP execution.</li>
+            <li><strong>Perfect cacheability</strong>: The response never changes. CDN edge caching is trivial.</li>
+            <li><strong>No server-side attack surface</strong>: There's no server executing code. No SQL injection, no remote code execution, no plugin vulnerabilities.</li>
+            <li><strong>Deterministic builds</strong>: The same input always produces the same output. You can audit exactly what will be deployed.</li>
+          </ul>
+
+          <h2>The performance gap</h2>
+          <p>Consider what happens when a user requests a WordPress page:</p>
+          <ol>
+            <li>DNS resolution</li>
+            <li>TCP connection + TLS handshake</li>
+            <li>HTTP request reaches origin server</li>
+            <li>PHP bootstraps WordPress core</li>
+            <li>WordPress loads plugins</li>
+            <li>Database queries execute</li>
+            <li>Template renders</li>
+            <li>Response sent back</li>
+          </ol>
+          <p>For a static site, steps 4–7 don't exist. The CDN serves the file directly from the edge. In practice, this means:</p>
+          <ul>
+            <li>Time to first byte: 0ms (edge) vs 200–800ms (WordPress origin)</li>
+            <li>Largest contentful paint: dominated by network, not server processing</li>
+            <li>No layout shifts from lazy-loaded content or JavaScript hydration</li>
+          </ul>
+
+          <h2>When static doesn't work</h2>
+          <p>Static generation is a poor fit for:</p>
+          <ul>
+            <li>Highly personalized content (dashboards, user-specific feeds)</li>
+            <li>Real-time data (live scores, stock tickers)</li>
+            <li>User-generated content at scale (forums with thousands of concurrent posts)</li>
+            <li>Complex search requirements (full-text search across large corpora)</li>
+          </ul>
+          <p>But these are features, not requirements. A blog doesn't need any of them.</p>
+
+          <h2>The hidden cost of dynamic</h2>
+          <p>The real argument for static isn't just performance—it's reduction in operational complexity. Every dynamic system has failure modes:</p>
+          <ul>
+            <li>Database connection limits</li>
+            <li>PHP memory exhaustion</li>
+            <li>Plugin conflicts after updates</li>
+            <li>Cache invalidation bugs</li>
+            <li>Security vulnerability patching</li>
+          </ul>
+          <p>Each of these requires time, attention, and expertise. For a blog generating 5–10 posts per month, this is an unreasonable tax.</p>
+
+          <h2>The pragmatic middle ground</h2>
+          <p>Hybrid approaches exist. Astro's "islands architecture" lets you add interactive components where needed—a comment section, a search widget—without paying the cost of a full JavaScript framework. The base page remains static HTML.</p>
+          <p>This isn't ideology. It's applying appropriate technology to the problem at hand. Content sites are a solved problem. The solution is static HTML.</p>
+        </div>
+      </article>
+    </div>
+
+    <!-- ========== POST: SEO Fundamentals ========== -->
+    <div id="page-blog-seo-fundamentals-for-developers" class="page">
+      <article class="container">
+        <header class="page-header">
+          <time datetime="2024-11-28" class="post-meta">November 28, 2024</time>
+          <h1>SEO Fundamentals for Developers: Beyond Keywords</h1>
+          <div class="post-tags"><span class="tag">seo</span><span class="tag">performance</span><span class="tag">html</span><span class="tag">structured-data</span></div>
+        </header>
+        <div class="post-content">
+          <p>Most SEO advice targets marketers. This is for developers—the structural, technical decisions that determine whether search engines can find, understand, and rank your content.</p>
+
+          <h2>Crawlability comes first</h2>
+          <p>Before any ranking factor matters, Google needs to find and render your pages.</p>
+
+          <h3>Robots.txt and sitemap</h3>
+          <pre><code>User-agent: *
+Allow: /
+
+Sitemap: https://example.com/sitemap.xml</code></pre>
+          <p>Keep it simple. Block only what you genuinely don't want crawled. Submit the sitemap in Google Search Console.</p>
+
+          <h3>Clean URL structure</h3>
+          <pre><code>/guide/seo-fundamentals      ✓ Descriptive, hierarchical
+/?p=12345                    ✗ Opaque parameter
+/2024/11/28/seo-fundamentals ✗ Date-based URLs add noise</code></pre>
+          <p>Use slugs that convey content meaning. Hierarchical paths (<code>/blog/</code>, <code>/guides/</code>) help search engines understand site structure.</p>
+
+          <h3>Server responses</h3>
+          <p>Every URL should return the correct status code:</p>
+          <ul>
+            <li><code>200</code> for existing content</li>
+            <li><code>301</code> for moved content (pass link equity to the new URL)</li>
+            <li><code>404</code> for genuinely missing content (not soft 404s that return 200 with a "not found" message)</li>
+            <li><code>410</code> for intentionally removed content</li>
+          </ul>
+
+          <h2>Semantic HTML is SEO infrastructure</h2>
+          <p>Search engines parse your DOM. The structure you choose directly affects how content is interpreted:</p>
+          <pre><code>&lt;!-- Bad: search engines see a wall of equal-weight text --&gt;
+&lt;div class="title"&gt;My Article&lt;/div&gt;
+&lt;div class="text"&gt;...&lt;/div&gt;
+
+&lt;!-- Good: clear document outline --&gt;
+&lt;article&gt;
+  &lt;header&gt;
+    &lt;h1&gt;My Article&lt;/h1&gt;
+    &lt;time datetime="2024-11-28"&gt;November 28, 2024&lt;/time&gt;
+  &lt;/header&gt;
+  &lt;p&gt;...&lt;/p&gt;
+&lt;/article&gt;</code></pre>
+          <p>Use <code>&lt;article&gt;</code> for self-contained content. Use <code>&lt;h1&gt;</code> once per page. Use <code>&lt;nav&gt;</code> for navigation. These aren't aesthetic choices—they're machine-readable signals.</p>
+
+          <h2>Meta tags that matter</h2>
+          <pre><code>&lt;title&gt;Primary Keyword — Secondary Context | Site Name&lt;/title&gt;
+&lt;meta name="description" content="Under 160 characters." &gt;
+&lt;link rel="canonical" href="https://example.com/page/"&gt;</code></pre>
+          <p>The canonical tag prevents duplicate content issues when multiple URLs might serve the same page. This is critical for static sites where trailing slashes sometimes create duplicates.</p>
+
+          <h2>Structured data (JSON-LD)</h2>
+          <p>This is where developers can provide explicit meaning that goes beyond what HTML semantics convey:</p>
+          <pre><code>{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "SEO Fundamentals for Developers",
+  "datePublished": "2024-11-28",
+  "author": { "@type": "Person", "name": "Nestenius" }
+}</code></pre>
+          <p>For blog posts, <code>BlogPosting</code> enables rich results—showing author, date, and sometimes images directly in search results. Validate your structured data with Google's Rich Results Test.</p>
+
+          <h2>Core Web Vitals as ranking signals</h2>
+          <p>Google uses three metrics as ranking signals:</p>
+          <ul>
+            <li><strong>LCP (Largest Contentful Paint)</strong>: Should be under 2.5s. For text content, this is typically the largest text block or image.</li>
+            <li><strong>INP (Interaction to Next Paint)</strong>: Should be under 200ms. For static sites with minimal JavaScript, this is trivially met.</li>
+            <li><strong>CLS (Cumulative Layout Shift)</strong>: Should be under 0.1. Specify image dimensions, avoid late-loading content that pushes existing content down.</li>
+          </ul>
+          <p>Static sites have a structural advantage here. No JavaScript hydration means no INP issues. Pre-rendered HTML means no layout shifts from content loading. No ads or third-party scripts means no external CLS sources.</p>
+
+          <h2>What developers often get wrong</h2>
+          <ol>
+            <li><strong>Blocking render with unused CSS</strong>: Include only what's needed for the initial viewport.</li>
+            <li><strong>Missing alt text</strong>: Every image needs descriptive alt text. Not "image-1.jpg".</li>
+            <li><strong>Render-blocking resources</strong>: External fonts, analytics scripts, and third-party widgets in <code>&lt;head&gt;</code> delay first paint.</li>
+            <li><strong>JavaScript-dependent content</strong>: If your content requires JavaScript to appear in the DOM, search engines may not see it.</li>
+          </ol>
+
+          <h2>The meta-framework trap</h2>
+          <p>Many developers reach for Next.js or Nuxt for "SEO benefits." But these frameworks add complexity that can work against you—hydration errors, client-side navigation bugs, and build configuration that inadvertently blocks crawling.</p>
+          <p>For content sites, a static generator that outputs clean HTML is the most SEO-friendly architecture possible. No rendering required. No JavaScript to fail. Just HTML.</p>
+        </div>
+      </article>
+    </div>
+
+    <!-- ========== POST: Web Performance Optimization ========== -->
+    <div id="page-blog-web-performance-optimization-guide" class="page">
+      <article class="container">
+        <header class="page-header">
+          <time datetime="2024-11-18" class="post-meta">November 18, 2024</time>
+          <h1>Web Performance Optimization: The 80/20 Guide</h1>
+          <div class="post-tags"><span class="tag">performance</span><span class="tag">core-web-vitals</span><span class="tag">optimization</span></div>
+        </header>
+        <div class="post-content">
+          <p>Most performance advice is exhaustive but not prioritized. Here's the Pareto approach: the changes that deliver 80% of the improvement with 20% of the effort.</p>
+
+          <h2>Rule 1: Ship less JavaScript</h2>
+          <p>This is not negotiable. JavaScript is the single largest performance liability on the modern web:</p>
+          <ul>
+            <li>It must be downloaded, parsed, compiled, and executed</li>
+            <li>It blocks the main thread during execution</li>
+            <li>It creates hydration complexity in frameworks</li>
+            <li>It's often unused by most users</li>
+          </ul>
+          <p>Audit your JavaScript:</p>
+          <pre><code># See what ships to users
+npx bundlesize
+
+# Find unused exports
+npx unimported</code></pre>
+          <p>For this site, the answer is zero client-side JavaScript. Every interaction that needs it (forms, search) is handled by native HTML or a lightweight island.</p>
+
+          <h2>Rule 2: Optimize the critical rendering path</h2>
+          <p>The browser needs three things to render a page: HTML (the DOM), CSS (the CSSOM), and JavaScript (which can modify both). The faster all three are available, the faster the first paint.</p>
+
+          <h3>Inline critical CSS</h3>
+          <p>For small stylesheets (under 15KB), inlining eliminates a network round trip:</p>
+          <pre><code>&lt;style&gt;
+  body { font-family: system-ui; margin: 0; }
+  h1 { font-size: 2rem; }
+&lt;/style&gt;</code></pre>
+          <p>Astro handles this automatically—small stylesheets are inlined, larger ones are linked.</p>
+
+          <h3>Eliminate render-blocking scripts</h3>
+          <p>Any <code>&lt;script&gt;</code> in <code>&lt;head&gt;</code> without <code>async</code> or <code>defer</code> blocks parsing. Remove them or move them to the end of <code>&lt;body&gt;</code>.</p>
+
+          <h2>Rule 3: Images are your biggest payload</h2>
+          <p>Images typically account for 50–70% of page weight. Optimize aggressively:</p>
+
+          <h3>Format selection</h3>
+          <p>Use WebP or AVIF for photographic content. Serve PNG only for transparency needs. SVG for icons and illustrations.</p>
+          <pre><code>&lt;picture&gt;
+  &lt;source srcset="photo.avif" type="image/avif"&gt;
+  &lt;source srcset="photo.webp" type="image/webp"&gt;
+  &lt;img src="photo.jpg" alt="Description" width="800" height="600" loading="lazy"&gt;
+&lt;/picture&gt;</code></pre>
+
+          <h3>Always specify dimensions</h3>
+          <p>Width and height attributes prevent layout shifts:</p>
+          <pre><code>&lt;!-- Bad: causes layout shift when loaded --&gt;
+&lt;img src="photo.jpg" alt="Description"&gt;
+
+&lt;!-- Good: browser reserves space immediately --&gt;
+&lt;img src="photo.jpg" alt="Description" width="800" height="600"&gt;</code></pre>
+
+          <h3>Lazy load below-the-fold images</h3>
+          <pre><code>&lt;img src="image.jpg" alt="Description" loading="lazy" width="800" height="600"&gt;</code></pre>
+          <p>Don't lazy-load the first image visible on the page—it delays LCP.</p>
+
+          <h2>Rule 4: Fonts matter more than you think</h2>
+          <p>Web fonts are render-blocking by default. The impact: flash of invisible text (FOIT) while fonts load, and layout shifts when fallback fonts swap to web fonts with different metrics.</p>
+          <pre><code>@font-face {
+  font-family: 'Body';
+  src: url('/fonts/body.woff2') format('woff2');
+  font-display: swap;
+}</code></pre>
+          <p>Better yet: use <code>system-ui</code> and avoid web fonts entirely for body text. The visual difference is minimal; the performance difference is measurable.</p>
+
+          <h2>Rule 5: Preconnect to required origins</h2>
+          <pre><code>&lt;link rel="preconnect" href="https://fonts.googleapis.com"&gt;
+&lt;link rel="preconnect" href="https://cdn.example.com"&gt;</code></pre>
+
+          <h2>Rule 6: Measure, don't guess</h2>
+          <p>Use Lighthouse in CI to catch regressions. But Lighthouse is lab data—also track field data via Chrome User Experience Report (CrUX) in PageSpeed Insights, which reflects real user experiences.</p>
+
+          <h2>The optimization hierarchy</h2>
+          <p>In order of impact for content sites:</p>
+          <ol>
+            <li>Eliminate unnecessary JavaScript</li>
+            <li>Inline or defer critical CSS</li>
+            <li>Optimize images (format, size, dimensions, lazy loading)</li>
+            <li>Use system fonts or optimize web font loading</li>
+            <li>Preconnect to required origins</li>
+            <li>Enable compression (Brotli &gt; gzip)</li>
+            <li>Set appropriate cache headers</li>
+          </ol>
+          <p>Items 1–3 typically get you to 95+ Lighthouse performance. The rest is refinement.</p>
+
+          <h2>What not to optimize</h2>
+          <ul>
+            <li><strong>HTTP/2 multiplexing</strong>: It's the default everywhere. Stop concatenating files.</li>
+            <li><strong>Domain sharding</strong>: Obsolete with HTTP/2+.</li>
+            <li><strong>Minification at the expense of readability</strong>: Build tools handle this. Write readable source.</li>
+            <li><strong>Micro-optimizing CSS selectors</strong>: Modern browsers handle this. Focus on reducing total CSS size instead.</li>
+          </ul>
+          <p>Performance is a feature. But like any feature, invest where the return is highest.</p>
+        </div>
+      </article>
+    </div>
+
+    <!-- ========== POST: Developer Workflow Simplicity ========== -->
+    <div id="page-blog-developer-workflow-simplicity" class="page">
+      <article class="container">
+        <header class="page-header">
+          <time datetime="2024-11-05" class="post-meta">November 5, 2024</time>
+          <h1>Developer Workflow Simplicity: Less Tooling, More Shipping</h1>
+          <div class="post-tags"><span class="tag">workflow</span><span class="tag">tooling</span><span class="tag">developer-experience</span></div>
+        </header>
+        <div class="post-content">
+          <p>Complex toolchains feel productive. They're not. Here's how to identify and eliminate tooling debt.</p>
+
+          <h2>The tooling trap</h2>
+          <p>A typical modern frontend setup might include:</p>
+          <ul>
+            <li>Package manager (npm, yarn, pnpm, bun)</li>
+            <li>Bundler (webpack, Vite, esbuild, Rollup, Turbopack)</li>
+            <li>Transpiler (Babel, SWC, esbuild)</li>
+            <li>Framework (React, Vue, Svelte, Solid)</li>
+            <li>Meta-framework (Next.js, Nuxt, SvelteKit, Astro)</li>
+            <li>CSS processing (PostCSS, Tailwind, CSS Modules)</li>
+            <li>Linting (ESLint, Prettier, Stylelint)</li>
+            <li>Testing (Jest, Vitest, Playwright, Cypress)</li>
+            <li>Type checking (TypeScript)</li>
+            <li>CI/CD (GitHub Actions, GitLab CI)</li>
+            <li>Containerization (Docker)</li>
+            <li>Monitoring (Sentry, DataDog)</li>
+            <li>Analytics (Google Analytics, Plausible)</li>
+          </ul>
+          <p>Each tool has configuration, version constraints, plugin ecosystems, and breaking changes. The combinatorial complexity grows exponentially.</p>
+
+          <h2>How this fails</h2>
+
+          <h3>Configuration drift</h3>
+          <p>When a project has 15+ configuration files, no single person understands the full system. Changes become cargo-culted—copy from another project, adjust until it works, never fully understand why.</p>
+
+          <h3>Dependency hell</h3>
+          <p>Semantic versioning is a social contract, not a technical guarantee. A minor version bump in one dependency can break another. Lockfiles help, but they're a bandage.</p>
+
+          <h3>Cognitive overhead</h3>
+          <p>Every tool you add is context that a developer must maintain in working memory. More tools = less capacity for the actual problem.</p>
+
+          <h2>The simplicity test</h2>
+          <p>For every tool in your stack, ask:</p>
+          <ol>
+            <li><strong>What breaks without it?</strong> If the answer is "nothing essential," remove it.</li>
+            <li><strong>What's the simplest alternative?</strong> Often it's "nothing"—the platform handles it natively.</li>
+            <li><strong>Who maintains it?</strong> If it's an abandoned open-source project, plan for removal.</li>
+            <li><strong>What's the migration cost if it disappears?</strong> If high, that's risk.</li>
+          </ol>
+
+          <h2>This site's toolchain</h2>
+          <p>The entire development setup for this blog:</p>
+          <ul>
+            <li><strong>pnpm</strong> for package management (fast, disk-efficient)</li>
+            <li><strong>Astro</strong> for building (integrates content, routing, optimization)</li>
+            <li><strong>TypeScript</strong> for type safety in templates</li>
+            <li><strong>GitHub Actions</strong> for deployment (trivial CI config)</li>
+          </ul>
+          <p>That's it. No bundler config (Astro uses Vite internally). No CSS framework (plain CSS). No test framework (content sites don't need unit tests). No linting (personal project, discipline is sufficient).</p>
+          <p>The <code>astro.config.mjs</code> is 12 lines. The CSS is one file. A new developer can understand the entire system in under an hour.</p>
+
+          <h2>What I specifically chose not to use</h2>
+
+          <h3>Tailwind CSS</h3>
+          <p>Tailwind is excellent for component-heavy applications with many unique layouts. For a blog with three page types, it adds a dependency, a build step, and cognitive overhead for minimal benefit. Plain CSS is more readable here.</p>
+
+          <h3>ESLint/Prettier</h3>
+          <p>For a single-developer content site, the cost of configuration and the friction of pre-commit hooks outweigh the benefit of automated formatting. I format consistently because I choose to, not because a tool enforces it.</p>
+
+          <h3>Testing framework</h3>
+          <p>There's no application logic to test. Content is Markdown. Templates are straightforward. The build process itself validates correctness—if it builds, it works.</p>
+
+          <h3>Docker</h3>
+          <p>The build output is static HTML. It runs on any HTTP server. Containerization adds a layer of abstraction with no benefit for static files.</p>
+
+          <h2>When more tooling is justified</h2>
+          <p>Complexity is appropriate when the problem is complex:</p>
+          <ul>
+            <li><strong>Large teams</strong>: Linting and formatting enforce consistency across many contributors</li>
+            <li><strong>Application logic</strong>: Testing prevents regressions in behavior</li>
+            <li><strong>Multiple environments</strong>: Containerization ensures consistency between development and production</li>
+            <li><strong>Performance at scale</strong>: Custom bundling and optimization for specific constraints</li>
+          </ul>
+          <p>A blog is none of these.</p>
+
+          <h2>The workflow I actually use</h2>
+          <ol>
+            <li>Write content in VS Code with Markdown</li>
+            <li>Run <code>pnpm dev</code> to preview locally</li>
+            <li>Commit and push to GitHub</li>
+            <li>Cloudflare Pages builds and deploys automatically</li>
+            <li>Verify the live site</li>
+          </ol>
+          <p>No staging environments. No deployment checklists. No release processes. The content-to-live pipeline is under five minutes.</p>
+
+          <h2>The real metric</h2>
+          <p>Tooling should be measured by how quickly you can go from idea to shipped. Not by how sophisticated your pipeline is, not by how many lint rules you have, not by your test coverage percentage.</p>
+          <p>Ship simple. Iterate based on real problems, not anticipated ones.</p>
+        </div>
+      </article>
+    </div>
+
+    <!-- ========== ABOUT ========== -->
+    <div id="page-about" class="page">
+      <div class="container">
+        <header class="page-header">
+          <h1>About</h1>
+        </header>
+        <div class="static-content">
+          <p>This site is a personal blog focused on web development, with particular attention to performance, simplicity, and sustainable architecture choices.</p>
+
+          <h2>Motivation</h2>
+          <p>The web has become unnecessarily complex. Content sites—blogs, documentation, marketing pages—don't need heavy JavaScript frameworks, database queries on every request, or plugin ecosystems that fight each other.</p>
+          <p>This blog itself is an experiment in practicing what I write about: it's built with Astro, generates static HTML at build time, ships zero client-side JavaScript, and can be served from a CDN with minimal infrastructure.</p>
+
+          <h2>Topics</h2>
+          <ul>
+            <li>Web performance and Core Web Vitals</li>
+            <li>Static site generation and Jamstack architectures</li>
+            <li>SEO fundamentals and structured data</li>
+            <li>Developer workflows and tooling</li>
+            <li>Migrating away from monolithic CMS platforms</li>
+          </ul>
+
+          <h2>Contact</h2>
+          <p>The best way to reach me is through the <a data-nav="/contact">contact page</a>. I'm also open to discussions on GitHub and LinkedIn.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== CONTACT ========== -->
+    <div id="page-contact" class="page">
+      <div class="container">
+        <header class="page-header">
+          <h1>Contact</h1>
+          <p>Have a question or want to work together? Send a message below.</p>
+        </header>
+        <div class="static-content">
+          <form class="contact-form" action="https://formspree.io/f/your-form-id" method="POST">
+            <div class="form-group">
+              <label for="name">Name</label>
+              <input type="text" id="name" name="name" required autocomplete="name">
+            </div>
+            <div class="form-group">
+              <label for="email">Email</label>
+              <input type="email" id="email" name="email" required autocomplete="email">
+            </div>
+            <div class="form-group">
+              <label for="message">Message</label>
+              <textarea id="message" name="message" required></textarea>
+            </div>
+            <button type="submit">Send message</button>
+          </form>
+          <p style="margin-top:var(--space-xl);color:var(--color-text-muted);font-size:.9rem;">This form uses <a href="https://formspree.io">Formspree</a> for serverless form handling—no backend required for a static site.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== 404 ========== -->
+    <div id="page-404" class="page">
+      <div class="container">
+        <div class="not-found">
+          <h1>404</h1>
+          <p>The page you're looking for doesn't exist.</p>
+          <p><a data-nav="/">← Back to home</a></p>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>&copy; 2025 Nestenius. Built with Astro.</p>
+    </div>
+  </footer>
+
+  <script>
+    (function() {
+      var routes = {
+        '/': 'page-home',
+        '/blog': 'page-blog',
+        '/blog/migrating-from-wordpress-to-astro': 'page-blog-migrating-from-wordpress-to-astro',
+        '/blog/why-static-sites-win-for-content': 'page-blog-why-static-sites-win-for-content',
+        '/blog/seo-fundamentals-for-developers': 'page-blog-seo-fundamentals-for-developers',
+        '/blog/web-performance-optimization-guide': 'page-blog-web-performance-optimization-guide',
+        '/blog/developer-workflow-simplicity': 'page-blog-developer-workflow-simplicity',
+        '/about': 'page-about',
+        '/contact': 'page-contact'
+      };
+
+      var titleMap = {
+        '/': 'Nestenius — Building for the web, simplified.',
+        '/blog': 'Blog — Nestenius',
+        '/blog/migrating-from-wordpress-to-astro': 'Migrating from WordPress to Astro — Nestenius',
+        '/blog/why-static-sites-win-for-content': 'Why Static Sites Win — Nestenius',
+        '/blog/seo-fundamentals-for-developers': 'SEO Fundamentals for Developers — Nestenius',
+        '/blog/web-performance-optimization-guide': 'Web Performance Optimization — Nestenius',
+        '/blog/developer-workflow-simplicity': 'Developer Workflow Simplicity — Nestenius',
+        '/about': 'About — Nestenius',
+        '/contact': 'Contact — Nestenius'
+      };
+
+      var descMap = {
+        '/': 'Thoughts on web performance, static architectures, and developer workflows.',
+        '/blog': 'All articles about web performance, static sites, SEO, and developer workflows.',
+        '/blog/migrating-from-wordpress-to-astro': 'Step-by-step process of migrating a content blog from WordPress to Astro.',
+        '/blog/why-static-sites-win-for-content': 'An architectural argument for static site generation for content-driven websites.',
+        '/blog/seo-fundamentals-for-developers': 'A technical guide to SEO covering crawlability, structured data, and Core Web Vitals.',
+        '/blog/web-performance-optimization-guide': 'The small number of changes that deliver most of the performance improvement.',
+        '/blog/developer-workflow-simplicity': 'How reducing toolchain complexity leads to faster iteration and more shipping.',
+        '/about': 'About Nestenius and the motivation behind this site.',
+        '/contact': 'Get in touch about web performance, consulting, or collaboration.'
+      };
+
+      function navigate(path) {
+        var normalized = path.replace(/\/+$/, '') || '/';
+        var pageId = routes[normalized];
+
+        document.querySelectorAll('.page').forEach(function(p) {
+          p.classList.remove('active');
+        });
+
+        if (pageId) {
+          document.getElementById(pageId).classList.add('active');
+          document.title = titleMap[normalized] || 'Nestenius';
+          var metaDesc = document.querySelector('meta[name="description"]');
+          if (metaDesc) metaDesc.setAttribute('content', descMap[normalized] || '');
+
+          document.querySelectorAll('.site-nav a').forEach(function(a) {
+            a.classList.remove('active');
+            var href = a.getAttribute('data-nav');
+            if (href === normalized || (normalized !== '/' && href !== '/' && normalized.startsWith(href))) {
+              a.classList.add('active');
+            }
+          });
+        } else {
+          document.getElementById('page-404').classList.add('active');
+          document.title = 'Page not found — Nestenius';
+        }
+
+        window.scrollTo(0, 0);
+      }
+
+      document.addEventListener('click', function(e) {
+        var el = e.target.closest('[data-nav]');
+        if (el) {
+          e.preventDefault();
+          var path = el.getAttribute('data-nav');
+          history.pushState(null, '', '#' + path);
+          navigate(path);
+        }
+      });
+
+      window.addEventListener('popstate', function() {
+        var hash = location.hash.replace('#', '') || '/';
+        navigate(hash);
+      });
+
+      // Initial load
+      var initial = location.hash.replace('#', '') || '/';
+      navigate(initial);
+    })();
+  </script>
+
+</body>
+</html>
